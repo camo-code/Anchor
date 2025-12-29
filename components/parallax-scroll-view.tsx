@@ -16,14 +16,22 @@ const HEADER_HEIGHT = 250;
 type Props = PropsWithChildren<{
   headerImage: ReactElement;
   headerBackgroundColor: { dark: string; light: string };
+  contentBackgroundColor?: { dark: string; light: string };
+  scrollViewBackgroundColor?: string;
+  onScroll?: () => void;
+  onTouchStart?: () => void;
 }>;
 
 export default function ParallaxScrollView({
   children,
   headerImage,
   headerBackgroundColor,
+  contentBackgroundColor,
+  scrollViewBackgroundColor,
+  onScroll,
+  onTouchStart,
 }: Props) {
-  const backgroundColor = useThemeColor({}, 'background');
+  const backgroundColor = scrollViewBackgroundColor ?? useThemeColor({}, 'background');
   const colorScheme = useColorScheme() ?? 'light';
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrollOffset = useScrollOffset(scrollRef);
@@ -48,7 +56,10 @@ export default function ParallaxScrollView({
     <Animated.ScrollView
       ref={scrollRef}
       style={{ backgroundColor, flex: 1 }}
-      scrollEventThrottle={16}>
+      contentContainerStyle={{ overflow: 'visible' }}
+      scrollEventThrottle={16}
+      onScroll={onScroll}
+      onTouchStart={onTouchStart}>
       <Animated.View
         style={[
           styles.header,
@@ -57,7 +68,13 @@ export default function ParallaxScrollView({
         ]}>
         {headerImage}
       </Animated.View>
-      <ThemedView style={styles.content}>{children}</ThemedView>
+      <ThemedView 
+        style={styles.content}
+        lightColor={contentBackgroundColor?.light}
+        darkColor={contentBackgroundColor?.dark}
+      >
+        {children}
+      </ThemedView>
     </Animated.ScrollView>
   );
 }
@@ -74,6 +91,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 32,
     gap: 16,
-    overflow: 'hidden',
+    overflow: 'visible',
   },
 });
